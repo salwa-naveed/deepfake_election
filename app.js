@@ -268,7 +268,7 @@ views.analysis=()=>{
   const row=(n,...r)=>`<tr><td><b>${n}</b></td>${r.map(rating).join('')}</tr>`;
   return `<h1>Policy analysis: what should a state do about election deepfakes?</h1>
 <p class="lede">This page turns the tracker into a decision product. It follows the eight steps of policy analysis in order. Numbers on this page are computed from the same records you can browse in the other tabs.</p>
-<div class="steps" role="navigation" aria-label="Steps">${['Problem','Evidence','Alternatives','Criteria','Outcomes','Trade-offs','Decision','Story','Agent'].map((s,i)=>`<a href="#analysis" data-jump="s${i+1}">${i<8?(i+1)+'. ':''}${s}</a>`).join('')}</div>
+<div class="steps" role="navigation" aria-label="Steps">${['Problem','Evidence','Alternatives','Criteria','Outcomes','Trade-offs','Decision','Story','Agent'].map((s,i)=>`<a href="#analysis" data-jump="${i<8?'s'+(i+1):'agent'}">${i<8?(i+1)+'. ':''}${s}</a>`).join('')}</div>
 
 <section id="s1"><h2>1. Define the problem and name the audience</h2>
 <p><b>Audience:</b> a legislative committee, and the staff who advise it, in a state that had no enacted election-deepfake law by the end of 2024 (${nNo} of ${STATES.length} jurisdictions in this tracker, including D.C.). The committee has a bill in front of it and has to decide whether to pass it, and in which form.</p>
