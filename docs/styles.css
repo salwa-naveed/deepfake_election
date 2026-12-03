@@ -80,3 +80,18 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px}dt{color:var(--mute
 :root{--m-enacted:#1e6b3c;--m-pending:#f7e7a1;--m-failed:#9b1c1c;--m-none:#3b82c4}
 @media (prefers-color-scheme:dark){:root{--m-enacted:#2a8a52;--m-pending:#e9d68a;--m-failed:#b22d2d;--m-none:#4f8fd4}}
 .lb.Pending,.stbox text.Pending{fill:#1c1b19;stroke:rgba(255,255,255,.75)}
+
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.steps a{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);text-decoration:none}
+.steps a:hover{border-color:var(--acc)}
+section[id]{scroll-margin-top:90px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:12px 0}
+.mini h3{margin:0 0 6px;font-size:1rem}
+
+.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.alts .card p{margin:0}
+@media (max-width:520px){.alts{grid-template-columns:1fr}}
+
+.pill.fit{color:var(--acc);border-color:var(--acc)}
+table.fit td:first-child{white-space:nowrap}
+table.fit td{font-size:13px}
