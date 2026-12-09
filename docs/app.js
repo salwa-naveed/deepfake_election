@@ -266,7 +266,7 @@ views.analysis=()=>{
   const statuteStates=new Set(ST.map(l=>l.state)).size;
   const rating=(v)=>`<td><span class="pill ${v==='High'?'Enacted':v==='Low'?'Vetoed':'Pending'}">${v}</span></td>`;
   const row=(n,...r)=>`<tr><td><b>${n}</b></td>${r.map(rating).join('')}</tr>`;
-  return `<h1>Policy analysis: what should a state do about election deepfakes?</h1>
+  return `<h1>Policy Analysis: what should a state do about election deepfakes?</h1>
 <p class="lede">This page turns the tracker into a decision product. It follows the eight steps of policy analysis in order. Numbers on this page are computed from the same records you can browse in the other tabs.</p>
 <div class="steps" role="navigation" aria-label="Steps">${['Problem','Evidence','Alternatives','Criteria','Outcomes','Trade-offs','Decision','Story','Agent'].map((s,i)=>`<a href="#analysis" data-jump="${i<8?'s'+(i+1):'agent'}">${i<8?(i+1)+'. ':''}${s}</a>`).join('')}</div>
 
@@ -275,7 +275,7 @@ views.analysis=()=>{
 <p><b>Problem:</b> AI tools make convincing fake audio, video and images of candidates cheap to produce, and a fake released shortly before a vote may be hard to correct in time. States have reacted fast (${nEnB} bills enacted in 2020–2024, ${enB24} of them in 2024 alone), but the laws differ widely, little is known about whether they work, and some regulate political speech. The committee needs to choose a design, not just decide whether to "do something."</p></section>
 
 <section id="s2"><h2>2. Assemble the evidence</h2>
-<p><b>Where the data came from.</b> Incidents: ${INC.filter(i=>i.dataset.startsWith('WIRED')).length} U.S. records from the WIRED AI Elections Project, plus ${INC.filter(i=>!i.dataset.startsWith('WIRED')).length} cases compiled by hand from news reports and fact-checks. Legislation: Public Citizen's tracker and NCSL's AI-in-elections tables, plus bill records checked against LegiScan, merged on state and bill number, with outcomes measured as of Dec. 31, 2024. The <a href="#about">About</a> page gives the full method and the coding rules for "deceptive intent."</p>
+<p><b>Where the data came from.</b> Incidents: ${INC.filter(i=>i.dataset.startsWith('WIRED')).length} U.S. records from the WIRED AI Elections Project, plus ${INC.filter(i=>!i.dataset.startsWith('WIRED')).length} cases compiled by hand from news reports and fact-checks. Legislation: Public Citizen's tracker and NCSL's AI-in-elections tables, plus bill records checked against LegiScan, merged on state and bill number, with outcomes measured as of Dec. 31, 2024. The <a href="#about">About</a> page gives the full method and the coding rules for "deceptive intent. The <a href="#methodology">Methodology</a> page has the full write-up.</p>
 <p><b>What they show.</b></p>
 <ul>
 <li><b>Incidents are few and mostly recent.</b> ${INC.length} U.S. incidents, only ${early.length} before 2024. The rise in 2024 reflects collection effort as well as real growth.</li>
@@ -361,7 +361,7 @@ views.about=()=>`<h1>About the collection</h1>
 <li><b>Legislation:</b> <a href="https://www.citizen.org/article/tracker-legislation-on-deepfakes-in-elections/" target="_blank" rel="noopener noreferrer">Public Citizen, Tracker: Legislation on Deepfakes in Elections</a>.</li>
 <li><b>Legislation:</b> <a href="https://legiscan.com/" target="_blank" rel="noopener noreferrer">LegiScan</a>, used to fill in official titles and summaries for tracked bills and to add election-deepfake bills the other two sources missed (${LEG.filter(l=>l.source==='LegiScan').length} bills, 2020–2024, chosen by hand from keyword searches).</li>
 <li><b>Legislation:</b> <a href="https://www.ncsl.org/elections-and-campaigns/artificial-intelligence-ai-in-elections-and-campaigns" target="_blank" rel="noopener noreferrer">NCSL, Artificial Intelligence in Elections and Campaigns</a>.</li></ul>
-<h2>Method and limits</h2><ul>
+<h2>Method and limits</h2><p>The full method, coding rules and limits are on the <a href="#methodology">Methodology</a> page and in <a href="https://github.com/salwa-naveed/deepfake_election/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">methodology.md on GitHub</a>.</p><ul>
 <li><b>Scope:</b> United States only. Incidents are limited to 2020–2024. Legislation shows actions through Dec. 31, 2024; the map and state pages also show two pre-2020 laws (California and Texas, 2019).</li>
 <li><b>As-of rule:</b> The sources are updated into 2026. Outcomes here use only actions dated 2024 or earlier, so a law enacted in 2025 is not shown as enacted. Bills with no action by 2024 are excluded.</li>
 <li><b>Excluded records:</b> ${EXCL.length} bills listed by Public Citizen were removed from every count because their official title in LegiScan has nothing to do with election deepfakes (for example ${EXCL.slice(0,3).map(l=>esc(l.state+' '+l.bill)).join(', ')}). Most are bills introduced in late 2024 for the 2025 session, so the source may have linked the wrong bill. Their rows are listed in <code>data/data.js</code> with a <code>review</code> note. Check them against the source before adding any back.</li>
@@ -401,10 +401,44 @@ views.about=()=>`<h1>About the collection</h1>
 <tr><td>lawType</td><td>Statute</td><td>Disclosure or Prohibition (NCSL).</td></tr>
 <tr><td>penalties</td><td>Statute</td><td>Civil, criminal, or both (NCSL).</td></tr></tbody></table></div>`;
 
+views.methodology=()=>`<h1>Methodology</h1>
+<p class="lede">Where the data came from, how records were merged and labeled, and what the numbers can and cannot show. The Markdown version is <a href="https://github.com/salwa-naveed/deepfake_election/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">methodology.md on GitHub</a>.</p>
+<h2>Scope</h2><ul>
+<li>United States only. Incidents: 2020 to 2024.</li>
+<li>Legislation: actions through Dec. 31, 2024. The map and state pages also show two older laws (California and Texas, 2019).</li>
+<li>The sources are updated into 2026. Outcomes here use only actions dated 2024 or earlier, so a law enacted in 2025 is not shown as enacted. Bills with no action by 2024 are excluded.</li></ul>
+<h2>Sources</h2>
+<div class="scroll"><table><thead><tr><th>Data</th><th>Source</th><th>Records</th></tr></thead><tbody>
+<tr><td>Incidents</td><td>WIRED AI Elections Project, "Election Deepfakes Dataset" (2024 elections)</td><td>${INC.filter(i=>i.dataset.startsWith('WIRED')).length} U.S. records</td></tr>
+<tr><td>Incidents</td><td>Compiled by hand from news reports and fact-checks, each linked to its source</td><td>${INC.filter(i=>!i.dataset.startsWith('WIRED')).length} cases</td></tr>
+<tr><td>Legislation</td><td><a href="https://www.citizen.org/article/tracker-legislation-on-deepfakes-in-elections/" target="_blank" rel="noopener noreferrer">Public Citizen, Tracker: Legislation on Deepfakes in Elections</a></td><td>Main bill list</td></tr>
+<tr><td>Legislation</td><td><a href="https://www.ncsl.org/elections-and-campaigns/artificial-intelligence-ai-in-elections-and-campaigns" target="_blank" rel="noopener noreferrer">NCSL, Artificial Intelligence in Elections and Campaigns</a></td><td>Statute table (type, penalties)</td></tr>
+<tr><td>Legislation</td><td><a href="https://legiscan.com/" target="_blank" rel="noopener noreferrer">LegiScan</a></td><td>Official titles and summaries; ${LEG.filter(l=>l.source==='LegiScan').length} added bills the other two sources missed, chosen by hand from keyword searches</td></tr></tbody></table></div>
+<p>The legislation file holds ${LEG.length+EXCL.length} records. ${EXCL.length} were excluded, leaving ${LEG.length} in the counts.</p>
+<h2>How records were built</h2><ol>
+<li><b>Merging.</b> A bill listed by both Public Citizen and NCSL is merged into one record, matched on state and bill number. Public Citizen's status text takes priority.</li>
+<li><b>Outcomes.</b> Derived from status text: Enacted, Vetoed, Failed, Passed (including bills folded into a passed bill), or Pending. A bill added from LegiScan counts as Enacted or Vetoed if LegiScan says so, and otherwise as Failed, because every session in scope had ended by the end of 2024.</li>
+<li><b>Excluded records.</b> ${EXCL.length} bills listed by Public Citizen were removed from every count because their official LegiScan title has nothing to do with election deepfakes. Most are bills introduced in late 2024 for the 2025 session, so the source may have linked the wrong bill. Their rows stay in <code>data/data.js</code> with a <code>review</code> note. Check them against the source before adding any back.</li>
+<li><b>Framework labels for bills.</b> Each bill gets an option label from keywords in its official title and summary: B Disclosure, C Prohibition, B + C, or D Study or other. Bills whose title and summary mention neither, or that LegiScan could not match, are Unlabeled. Statutes use NCSL's type.</li>
+<li><b>Framework labels for incidents.</b> Each incident is labeled Deceptive, Disclosed or Unclear from its deceptive-intent code.</li></ol>
+<h2>Coding deceptive intent</h2>
+<p>The rules and examples for the Yes, No and Unclear codes, the order of signals checked, and the tie-break rules are in the <a href="#about">About page codebook</a>.</p>
+<h2>Who coded what</h2><ul>
+<li>WIRED's records use WIRED's own "Deceptive intent?" label, applied as published. WIRED's criteria are not published alongside the data, and some labels may not match our rules. For example, WIRED marks the deepfake porn of Rep. Ocasio-Cortez as "No." It was not changed, but it is worth checking.</li>
+<li>The other records were coded by this project by one reviewer working from the cited sources. They are not double-coded and have no inter-coder reliability check. Treat the labels as a starting point and check the source links before relying on any of them.</li></ul>
+<h2>Limits and misuse</h2><ul>
+<li><b>Counts are collected records, not a complete count</b> of election deepfakes or laws. Inclusion does not establish that media is fake.</li>
+<li><b>Incidents are thin before 2024.</b> Only a handful of U.S. cases from 2020 to 2023 were found, and 2024 is dominated by the WIRED project. The rise over time reflects collection effort as well as real growth.</li>
+<li><b>Do not read the charts as effect.</b> The data does not show how widely content spread or whether it changed any election.</li>
+<li><b>Do not read a law label as strength.</b> Disclosure or Prohibition describes a law's design, not how well it works, how it is enforced, or whether it would survive a First Amendment challenge.</li>
+<li><b>Do not rank states by raw bill counts.</b> Bills can be duplicated across sessions or folded into other bills, and a state with one strong law can have fewer records than a state with many failed ones.</li>
+<li><b>Outcomes are a snapshot.</b> A bill still pending at the end of 2024 may have been decided later, and laws since struck down or repealed are not tracked here.</li>
+<li><b>Labels are judgments.</b> Bill labels come from keywords in titles and summaries, and incident intent labels are one reviewer's reading of the reporting. Check the cited sources before using any label.</li></ul>`;
+
 /* ---------- router ---------- */
 function csv(rows,head){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';return [head.map(q).join(','),...rows.map(r=>r.map(q).join(','))].join('\n')}
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const TITLES={overview:'U.S. Election Deepfakes Tracker',incidents:'Incidents',legislation:'Legislation',visualizations:'Visualizations',analysis:'Policy analysis',about:'About',state:'State'};
+const TITLES={overview:'U.S. Election Deepfakes Tracker',incidents:'Incidents',legislation:'Legislation',visualizations:'Visualizations',analysis:'Policy Analysis',methodology:'Methodology',about:'About',state:'State'};
 function render(){
   clearInterval(carTimer);
   const h=location.hash.slice(1)||'overview';const [pathPart,qs]=h.split('?');
