@@ -12,9 +12,9 @@ const FEAT=[...INC].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.da
 /* Legislation in the 2020–2024 tables excludes pre-2020 laws; the map and state pages keep them. */
 const LEG_SCOPE=LEG.filter(l=>!l.pre2020);
 const BILLS=LEG_SCOPE.filter(l=>l.type==='Bill');
-const OPT={'Disclosure':'B','Prohibition':'C','Disclosure and prohibition':'B + C','Study or other':'D','Not classified':'Unlabeled'};
+const OPT={'Disclosure':'B','Prohibition':'C','Disclosure and prohibition':'B + C','Study or other':'D','Not classified':'E'};
 const DESIGNS=['Disclosure','Prohibition','Disclosure and prohibition','Study or other','Not classified'];
-const optLabel=d=>OPT[d]||'Unlabeled';
+const optLabel=d=>OPT[d]||'E';
 
 const ABBR={Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE','District of Columbia':'DC',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY'};
 const STATES=Object.keys(ABBR).sort();
@@ -76,7 +76,7 @@ const CHARTS={
   category:{title:'Incident category',desc:'The purpose assigned to each incident.',data:()=>count(INC,e=>e.category),unit:'incidents',about:'Categories follow the WIRED AI Elections Project labels (for example Campaigning, Sow discord/confusion, Voting misinformation).'},
   intent:{title:'Deceptive intent',desc:'Whether the use was meant to deceive.',data:()=>count(INC,e=>e.deceptive),unit:'incidents',about:'"Yes" means deceptive intent was recorded. "Unclear" is used where the creator\'s intent was not established.'},
   outcome:{title:'Bill outcomes as of 2024',desc:'What happened to U.S. state deepfake election bills.',data:()=>count(BILLS,e=>e.outcome),unit:'bills',about:'One record per bill, merged across Public Citizen, NCSL and LegiScan. Outcome is the last status recorded on or before Dec. 31, 2024; a bill still pending then may have been decided later.'},
-  design:{title:'Bills by framework option',desc:'Which policy option each bill resembles.',data:()=>count(BILLS,e=>OPT[e.design]+' ('+e.design+')'),unit:'bills',about:'Option labels come from keywords in the official title and summary. B is Disclosure Mandate, C is Narrow Prohibition, D is Study or other. Unlabeled bills have titles and summaries that mention neither, or LegiScan had no match.'},
+  design:{title:'Bills by framework option',desc:'Which policy option each bill resembles.',data:()=>count(BILLS,e=>OPT[e.design]+' ('+e.design+')'),unit:'bills',about:'Option labels come from keywords in the official title and summary. B is Disclosure Mandate, C is Narrow Prohibition, D is Study or other. E is Unlabeled: bills with titles and summaries that mention neither, or LegiScan had no match.'},
   year:{title:'Bills by year',desc:'Bills by the year of their latest recorded action.',data:()=>yearData(BILLS,e=>String(e.year)),unit:'bills',vertical:true,about:'Year is the latest action date on or before 2024. Bills introduced only in 2025 or later are excluded.'},
   enactedState:{title:'Enacted bills by state',desc:'States with enacted deepfake election bills, 2020–2024.',data:()=>count(BILLS.filter(e=>e.outcome==='Enacted'),e=>e.state),unit:'bills',about:'Counts enacted bills in 2020–2024. Laws from before 2020 (California and Texas, 2019) are shown on the map but not here.'},
   lawType:{title:'Disclosure vs. prohibition',desc:'Type of state election deepfake statute in force by 2024.',data:()=>count(LEG.filter(e=>e.type==='Statute'),e=>e.lawType),unit:'statutes',about:'From the NCSL statute table. Statutes first enacted in 2025 or later are excluded.'}
@@ -122,7 +122,7 @@ ${r(tag('A')+' Let Present Trends Continue','States with no enacted law in 2024'
 ${r(tag('B')+' Disclosure Mandate','Statutes and bills tagged Disclosure',`${n(inB)} bills (${en(inB)} enacted), ${LEG.filter(l=>l.type==='Statute'&&/Disclosure/.test(l.design)).length} statutes`,'No enforcement data')}
 ${r(tag('C')+' Narrow Prohibition','Statutes and bills tagged Prohibition',`${n(inC)} bills (${en(inC)} enacted), ${LEG.filter(l=>l.type==='Statute'&&/Prohibition/.test(l.design)).length} statutes`,'No court-ruling data')}
 ${r(tag('D')+' Election-Office Response','Bills for task forces, studies or office duties',`${nD} bills`,'No budget or staffing data')}
-${r('Unlabeled','Bills whose title and summary do not say which design',`${unl} of ${BILLS.length} bills`,'Open each record to read it')}
+${r(tag('E')+' Unlabeled','Bills whose title and summary do not say which design',`${unl} of ${BILLS.length} bills`,'Open each record to read it')}
 ${r(tag('Criteria')+' Effectiveness, legal durability, enforceability, cost, speech','Only effectiveness is partly informed, by the incident labels','Disclosed incidents fall outside a ban; deceptive ones are the target','Nothing in the tracker measures the other four criteria')}
 </tbody></table></div>
 <p class="small">Option tags for bills come from keywords in each bill's official title and summary, so they are a guide, not a legal reading. Statutes use NCSL's own Disclosure or Prohibition type.</p>`;
@@ -255,6 +255,29 @@ function chartPage(k){
 }
 
 /* ---------- policy analysis (eight steps) + agent section ---------- */
+/* ---------- fiscal-note evidence (read from official documents) ---------- */
+const FISCAL=[
+ {law:'Washington SB 5152 (2023)',type:'B',kind:'Disclosure, civil enforcement',amt:0,label:'$0, no staff',url:'https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=65851'},
+ {law:'Colorado HB24-1147 (2024)',type:'B',kind:'Disclosure, civil enforcement',amt:0,label:'$0, "no appropriation is required"',url:'https://leg.colorado.gov/sites/default/files/documents/2024A/bills/fn/2024a_hb1147_f1.pdf'},
+ {law:'Utah SB 131 (2024), original note',type:'Crim',kind:'Criminal penalties',amt:48100,label:'$48,100 a year, plus $13,100 one-time',url:'https://le.utah.gov/lfa/fnotes/2024/SB0131.fn.pdf'},
+ {law:'New Mexico HB 182 (2024)',type:'Crim',kind:'Criminal penalties',amt:61500,label:'up to $61,500 in FY26, state and counties',url:'https://nmlegis.gov/sessions/24%20Regular/firs/HB0182.PDF'},
+ {law:'Wisconsin AB 664 (2023)',type:'Agency',kind:'AI disclosure, agency enforcement',amt:233000,label:'$233,000 a year, 2 staff, plus $30,000 one-time',url:'https://docs.legis.wisconsin.gov/2023/related/fe/ab664/ab664_ethc.pdf'},
+ {law:'California AB 2355 (2024)',type:'Agency',kind:'AI disclosure, agency enforcement',amt:630000,label:'$630,000 a year ($651,000 in year one)',url:'https://leginfo.legislature.ca.gov/faces/billAnalysisClient.xhtml?bill_id=202320240AB2355'},
+ {law:'California AB 2655 (2024), platform duties',type:'Agency',kind:'Duties on online platforms',amt:1000000,label:'about $1 million a year ($1.4 million at peak)',url:'https://leginfo.legislature.ca.gov/faces/billAnalysisClient.xhtml?bill_id=202320240AB2655'}
+];
+function fiscalHtml(){
+  const max=Math.max(...FISCAL.map(f=>f.amt));
+  const bars=FISCAL.map(f=>`<div class="fb"><div class="fl"><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.law)}</a><small>${esc(f.kind)}</small></div><div class="ft"><span class="ff ${f.type}" style="width:${f.amt/max*100}%"></span></div><div class="fn">${esc(f.label)}</div></div>`).join('');
+  return `<h3>What official fiscal notes say about cost</h3>
+<p>Fiscal notes are the cost estimates legislatures attach to a bill. The seven below were read in the original documents. They show that <b>cost depends on who enforces the law</b>: laws enforced by courts and private lawsuits cost the state close to nothing, while laws that give an agency the job of enforcing cost from tens of thousands to about a million dollars a year.</p>
+<div class="fisc">${bars}</div>
+<ul class="legend2"><li><i class="ff B"></i>Disclosure, civil enforcement</li><li><i class="ff Crim"></i>Criminal penalties (mostly jail costs)</li><li><i class="ff Agency"></i>An agency or the Attorney General must enforce</li></ul>
+<p class="small">Texas SB 751 (2019) and Idaho H 664 (2024) also report no fiscal impact; Idaho's note was written by the bill's proponent. Oregon SB 1571, Michigan HB 5141 and HB 5144, Alabama HB 172 and New Hampshire HB 1432 call the cost "indeterminate" or "undetermined" and give no figure, and Florida HB 919's analysis says "likely insignificant." Some notes cover an earlier version of the bill, and amounts are for the state, not local governments. The California analyses were read through copies of the official documents.</p>
+<h3>What could not be priced</h3>
+<ul>
+<li><b>Option C, lawsuits.</b> No source gives a dollar cost to a state of defending a prohibition. California's AB 2839 was blocked by a federal court in October 2024, and California's own analyses call the court cost "unknown," at about $1,000 per courtroom hour. A court later held the law unconstitutional (2025, after the period of this tracker).</li>
+<li><b>Option D, election-office response.</b> No official figure was found for a monitoring and rapid-response program. Washington funded an "election information response center" in its 2022 budget, but no amount was found. The committee still needs its own fiscal estimate.</li></ul>`;
+}
 views.analysis=()=>{
   const nEn=enactedStates.length, nNo=STATES.length-nEn;
   const early=INC.filter(e=>e.year<2024), y24=INC.filter(e=>e.year>=2024);
@@ -266,7 +289,7 @@ views.analysis=()=>{
   const statuteStates=new Set(ST.map(l=>l.state)).size;
   const rating=(v)=>`<td><span class="pill ${v==='High'?'Enacted':v==='Low'?'Vetoed':'Pending'}">${v}</span></td>`;
   const row=(n,...r)=>`<tr><td><b>${n}</b></td>${r.map(rating).join('')}</tr>`;
-  return `<h1>Policy analysis: what should a state do about election deepfakes?</h1>
+  return `<h1>Policy Analysis: what should a state do about election deepfakes?</h1>
 <p class="lede">This page turns the tracker into a decision product. It follows the eight steps of policy analysis in order. Numbers on this page are computed from the same records you can browse in the other tabs.</p>
 <div class="steps" role="navigation" aria-label="Steps">${['Problem','Evidence','Alternatives','Criteria','Outcomes','Trade-offs','Decision','Story','Agent'].map((s,i)=>`<a href="#analysis" data-jump="${i<8?'s'+(i+1):'agent'}">${i<8?(i+1)+'. ':''}${s}</a>`).join('')}</div>
 
@@ -275,7 +298,7 @@ views.analysis=()=>{
 <p><b>Problem:</b> AI tools make convincing fake audio, video and images of candidates cheap to produce, and a fake released shortly before a vote may be hard to correct in time. States have reacted fast (${nEnB} bills enacted in 2020–2024, ${enB24} of them in 2024 alone), but the laws differ widely, little is known about whether they work, and some regulate political speech. The committee needs to choose a design, not just decide whether to "do something."</p></section>
 
 <section id="s2"><h2>2. Assemble the evidence</h2>
-<p><b>Where the data came from.</b> Incidents: ${INC.filter(i=>i.dataset.startsWith('WIRED')).length} U.S. records from the WIRED AI Elections Project, plus ${INC.filter(i=>!i.dataset.startsWith('WIRED')).length} cases compiled by hand from news reports and fact-checks. Legislation: Public Citizen's tracker and NCSL's AI-in-elections tables, plus bill records checked against LegiScan, merged on state and bill number, with outcomes measured as of Dec. 31, 2024. The <a href="#about">About</a> page gives the full method and the coding rules for "deceptive intent."</p>
+<p><b>Where the data came from.</b> Incidents: ${INC.filter(i=>i.dataset.startsWith('WIRED')).length} U.S. records from the WIRED AI Elections Project, plus ${INC.filter(i=>!i.dataset.startsWith('WIRED')).length} cases compiled by hand from news reports and fact-checks. Legislation: Public Citizen's tracker and NCSL's AI-in-elections tables, plus bill records checked against LegiScan, merged on state and bill number, with outcomes measured as of Dec. 31, 2024. The <a href="#about">About</a> page gives the full method and the coding rules for "deceptive intent. The <a href="#methodology">Methodology</a> page has the full write-up.</p>
 <p><b>What they show.</b></p>
 <ul>
 <li><b>Incidents are few and mostly recent.</b> ${INC.length} U.S. incidents, only ${early.length} before 2024. The rise in 2024 reflects collection effort as well as real growth.</li>
@@ -303,7 +326,7 @@ views.analysis=()=>{
 <p><b>What it does.</b> Funds the state's election office to monitor for election deepfakes, publish quick corrections, refer serious cases to law enforcement or the courts, and run voter education. State-funded campaign communications would have to label or provide provenance for synthetic media. It places no new restriction on private speech.</p>
 <p><b>Pros.</b> It can answer a late fake within hours, when a court cannot. It carries little legal risk and helps even when the creator cannot be found.</p>
 <p><b>Cons.</b> It needs ongoing money and trained staff, and its corrections only work if voters trust the office. It cannot stop a fake from being made or posted.</p>
-<p><b>How it would be funded.</b> The most direct route is a recurring line item in the general fund for the chief election office, since monitoring and rapid response are year-round work and not a one-time cost. A one-time appropriation can cover setup, such as monitoring tools, staff training and a voter-education campaign. Federal election-security grants may offset some of this, but they are not guaranteed. This analysis has no cost figure: the data gather incidents and laws, not budgets. The committee should ask its fiscal office for a cost estimate before voting, sized to the state's number of elections and election staff.</p></article></div>
+<p><b>How it would be funded.</b> The most direct route is a recurring line item in the general fund for the chief election office, since monitoring and rapid response are year-round work and not a one-time cost. A one-time appropriation can cover setup, such as monitoring tools, staff training and a voter-education campaign. Federal election-security grants may offset some of this, but they are not guaranteed. The tracker's own data have no budgets, and no official figure for a program like this was found in the fiscal notes reviewed in step 5. The committee should ask its fiscal office for an estimate before voting, sized to the state's number of elections and election staff.</p></article></div>
 <p class="small">B and D can be combined. C is shown on its own because it is the most legally exposed.</p></section>
 
 <section id="s4"><h2>4. Select the criteria</h2>
@@ -323,6 +346,8 @@ ${row('B. Disclosure Mandate','Medium','Medium','Medium','Medium','Medium')}
 ${row('C. Narrow Prohibition','Medium','Low','Low','Low','Low')}
 ${row('D. Election-Office Response','Medium','High','Medium','Medium','High')}
 </tbody></table></div>
+<p class="small">The low-cost column is checked against the fiscal notes below. It remains a judgment, not a measured cost.</p>
+${fiscalHtml()}
 </section>
 
 <section id="s6"><h2>6. Confront the trade-offs</h2>
@@ -334,8 +359,31 @@ ${row('D. Election-Office Response','Medium','High','Medium','Medium','High')}
 
 <section id="s7"><h2>7. Decide, and say what the analysis cannot answer</h2>
 <p><b>Recommendation:</b> adopt B with D. Pass a narrowly drafted disclosure requirement (candidate depicted, window before the election, explicit satire and parody exemption, civil remedies including injunction) and fund election-office monitoring and rapid response. Do not adopt a standalone prohibition. Include a reporting requirement and a sunset or review date so the state learns whether the law is used.</p>
+<h3>What the recommendation would look like</h3>
+<p>A campaign or other poster who shares synthetic media of a candidate inside the window must put a clear AI note on the post itself. Satire and parody are exempt, and the election office answers the same day.</p>
+<div class="reco">
+ <div class="post">
+  <div class="ph"><i class="av"></i><span><b>@example_account</b><small>Posted 6 days before the election</small></span></div>
+  <div class="vid"><span>Synthetic video of "Candidate A"</span><i class="n">1</i></div>
+  <div class="ainote"><i class="n">2</i><b>AI note:</b> This video was created or altered with AI and is not a real recording.</div>
+  <div class="pf">Reshare &nbsp;·&nbsp; Reply &nbsp;·&nbsp; Report</div>
+ </div>
+ <ol class="rules">
+  <li><b>It depicts a real candidate.</b> The rule covers synthetic audio, video and images of a candidate, and nothing else.</li>
+  <li><b>The post carries the AI note.</b> A clear label is required on the post, not buried in a link, and it must stay when the post is shared.</li>
+  <li><b>Satire and parody are exempt.</b> A clearly labeled joke is not taken down; it only needs the same label.</li>
+  <li><b>The candidate can go to court.</b> A candidate can ask a court for an injunction or damages if the note is missing.</li>
+  <li><b>The election office responds.</b> It monitors, posts a correction the same day, and refers serious cases.</li>
+ </ol>
+</div>
+<div class="tl" role="img" aria-label="Timeline: a fixed window before election day, with the label rule, the court route and the office response in force, then election day, then a report and review date">
+ <div class="tlbar"><span class="win">Fixed window before the election (length set in the law)</span><span class="eday">Election day</span><span class="aft">Report and review date</span></div>
+ <div class="tlrow"><span>AI note required on synthetic media of candidates. Candidate can seek an injunction. Office posts same-day corrections.</span><span></span><span>State learns whether the law was used.</span></div>
+</div>
+
 <p><b>What this analysis cannot answer:</b></p>
 <ul>
+<li>What option D would cost. No official figure for a monitoring program was found, and no source prices the lawsuits that a prohibition can bring.</li>
 <li>How many incidents were missed. Pre-2024 coverage is thin and the totals are not a census.</li>
 <li>What happened after Dec. 31, 2024. Later laws, rulings and elections are out of scope.</li>
 </ul></section>
@@ -347,9 +395,9 @@ ${row('D. Election-Office Response','Medium','High','Medium','Medium','High')}
 <p class="small">The <a href="#overview">map</a> shows where each state stands, and each state page lists its bills with links to the official record.</p></section>
 
 <section id="agent"><h2>The agent: what it did, and where it fell short</h2>
-<p><b>Steps given to the agent (Claude).</b> Step 2 (cleaning and merging the legislation sources, checking them against LegiScan, and computing the counts), building this site, and drafting steps 3 to 8 from the figures. The framing of the problem, the choice of audience and the final recommendation were reviewed and decided by the author.</p>
+<p><b>Steps given to the agent (Claude).</b> Step 2 (cleaning and merging the legislation sources, checking them against LegiScan, and computing the counts), and building this site. The framing of the problem, the choice of audience and the final recommendation were reviewed and decided by the author.</p>
 <p><b>One concrete example.</b> The agent looked up every tracked bill in LegiScan to fill in official titles. ${EXCL.length} of the Public Citizen records came back with titles that had nothing to do with election deepfakes, such as ${EXCL.slice(0,2).map(l=>esc(l.state+' '+l.bill)).join(' and ')}. Its limit is that it could see that the titles did not match but could not tell whether Public Citizen listed the wrong bill or the agent's lookup found the wrong one, since several were introduced late in 2024 for the 2025 session.</p>
-<p><b>What was checked, and what happened next.</b> The mismatches were flagged and taken out of every count. They stay in the data file with a note so that they can be checked by hand against the source. The agent also added ${LEG.filter(l=>l.source==='LegiScan').length} election-deepfake bills the two trackers had missed, including an enacted Michigan disclosure bill (HB 5141), chosen from keyword searches and read one by one. A second check: ${enactedStates.length} states have an enacted law while the NCSL statute table lists ${new Set(LEG.filter(l=>l.type==='Statute').map(l=>l.state)).size}. The difference is Massachusetts, where only Public Citizen lists the enacted bill (H 5100, Nov. 2024). The tracker counts it as enacted but this rests on one source. The agent's draft of step 5 had no source for the effect of any option, so those ratings are labeled as judgments.</p>
+<p><b>What was checked, and what happened next.</b> The mismatches were flagged and taken out of every count. They stay in the data file with a note so that they can be checked by hand against the source. The agent also added ${LEG.filter(l=>l.source==='LegiScan').length} election-deepfake bills the two trackers had missed, including an enacted Michigan disclosure bill (HB 5141), chosen from keyword searches and read one by one. A second check: ${enactedStates.length} states have an enacted law while the NCSL statute table lists ${new Set(LEG.filter(l=>l.type==='Statute').map(l=>l.state)).size}. The difference is Massachusetts, where only Public Citizen lists the enacted bill (H 5100, Nov. 2024). Later, several research agents searched for the official fiscal notes on the enacted laws. They reported only amounts they had read in the original documents. Some documents could not be found or opened (New York, Massachusetts and Hawaii), so those laws are left out, and the cost ratings in step 5 remain judgments checked against these notes.</p>
 </section>`;
 };
 
@@ -361,12 +409,12 @@ views.about=()=>`<h1>About the collection</h1>
 <li><b>Legislation:</b> <a href="https://www.citizen.org/article/tracker-legislation-on-deepfakes-in-elections/" target="_blank" rel="noopener noreferrer">Public Citizen, Tracker: Legislation on Deepfakes in Elections</a>.</li>
 <li><b>Legislation:</b> <a href="https://legiscan.com/" target="_blank" rel="noopener noreferrer">LegiScan</a>, used to fill in official titles and summaries for tracked bills and to add election-deepfake bills the other two sources missed (${LEG.filter(l=>l.source==='LegiScan').length} bills, 2020–2024, chosen by hand from keyword searches).</li>
 <li><b>Legislation:</b> <a href="https://www.ncsl.org/elections-and-campaigns/artificial-intelligence-ai-in-elections-and-campaigns" target="_blank" rel="noopener noreferrer">NCSL, Artificial Intelligence in Elections and Campaigns</a>.</li></ul>
-<h2>Method and limits</h2><ul>
+<h2>Method and limits</h2><p>The full method, coding rules and limits are on the <a href="#methodology">Methodology</a> page and in <a href="https://github.com/salwa-naveed/deepfake_election/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">methodology.md on GitHub</a>.</p><ul>
 <li><b>Scope:</b> United States only. Incidents are limited to 2020–2024. Legislation shows actions through Dec. 31, 2024; the map and state pages also show two pre-2020 laws (California and Texas, 2019).</li>
 <li><b>As-of rule:</b> The sources are updated into 2026. Outcomes here use only actions dated 2024 or earlier, so a law enacted in 2025 is not shown as enacted. Bills with no action by 2024 are excluded.</li>
 <li><b>Excluded records:</b> ${EXCL.length} bills listed by Public Citizen were removed from every count because their official title in LegiScan has nothing to do with election deepfakes (for example ${EXCL.slice(0,3).map(l=>esc(l.state+' '+l.bill)).join(', ')}). Most are bills introduced in late 2024 for the 2025 session, so the source may have linked the wrong bill. Their rows are listed in <code>data/data.js</code> with a <code>review</code> note. Check them against the source before adding any back.</li>
 <li><b>Merging:</b> A bill listed by both Public Citizen and NCSL is merged into one record (matched on state and bill number). Public Citizen's status text takes priority.</li>
-<li><b>Framework labels:</b> Each incident is labeled Deceptive, Disclosed or Unclear from its deceptive-intent code. Each bill gets an option label (B Disclosure, C Prohibition, B + C, D Study or other) from keywords in its official title and summary; statutes use NCSL's type. Bills whose title and summary mention neither (or that LegiScan could not match) are Unlabeled.</li>
+<li><b>Framework labels:</b> Each incident is labeled Deceptive, Disclosed or Unclear from its deceptive-intent code. Each bill gets an option label (B Disclosure, C Prohibition, B + C, D Study or other, E Unlabeled) from keywords in its official title and summary; statutes use NCSL's type. Bills whose title and summary mention neither (or that LegiScan could not match) are labeled E (Unlabeled).</li>
 <li><b>LegiScan outcomes:</b> A bill added from LegiScan counts as Enacted or Vetoed if LegiScan says so, and otherwise as Failed, because every session in scope had ended by the end of 2024.</li>
 <li><b>Outcomes:</b> Derived from status text: Enacted, Vetoed, Failed, Passed (including bills folded into a passed bill), or Pending.</li>
 <li><b>Incidents are thin before 2024:</b> only a handful of U.S. cases from 2020–2023 were found. Treat them as notable examples, not a count.</li>
@@ -396,15 +444,49 @@ views.about=()=>`<h1>About the collection</h1>
 <tr><td>method</td><td>Incident</td><td>How the media was made (AI voice clone, edited video, stage actors, and so on).</td></tr>
 <tr><td>cost</td><td>Incident</td><td>Estimated cost to produce the cheapfake equivalent (WIRED).</td></tr>
 <tr><td>outcome</td><td>Legislation</td><td>Derived outcome as of Dec. 31, 2024.</td></tr>
-<tr><td>design</td><td>Legislation</td><td>Framework option: Disclosure (B), Prohibition (C), both, Study or other (D), or Not classified.</td></tr>
+<tr><td>design</td><td>Legislation</td><td>Framework option: Disclosure (B), Prohibition (C), both, Study or other (D), or Not classified (E).</td></tr>
 <tr><td>framework</td><td>Incident</td><td>Deceptive, Disclosed or Unclear, from the deceptive-intent code.</td></tr>
 <tr><td>lawType</td><td>Statute</td><td>Disclosure or Prohibition (NCSL).</td></tr>
 <tr><td>penalties</td><td>Statute</td><td>Civil, criminal, or both (NCSL).</td></tr></tbody></table></div>`;
 
+views.methodology=()=>`<h1>Methodology</h1>
+<p class="lede">Where the data came from, how records were merged and labeled, and what the numbers can and cannot show. The Markdown version is <a href="https://github.com/salwa-naveed/deepfake_election/blob/main/methodology.md" target="_blank" rel="noopener noreferrer">methodology.md on GitHub</a>.</p>
+<h2>Scope</h2><ul>
+<li>United States only. Incidents: 2020 to 2024.</li>
+<li>Legislation: actions through Dec. 31, 2024. The map and state pages also show two older laws (California and Texas, 2019).</li>
+<li>The sources are updated into 2026. Outcomes here use only actions dated 2024 or earlier, so a law enacted in 2025 is not shown as enacted. Bills with no action by 2024 are excluded.</li></ul>
+<h2>Sources</h2>
+<div class="scroll"><table><thead><tr><th>Data</th><th>Source</th><th>Records</th></tr></thead><tbody>
+<tr><td>Incidents</td><td>WIRED AI Elections Project, "Election Deepfakes Dataset" (2024 elections)</td><td>${INC.filter(i=>i.dataset.startsWith('WIRED')).length} U.S. records</td></tr>
+<tr><td>Incidents</td><td>Compiled by hand from news reports and fact-checks, each linked to its source</td><td>${INC.filter(i=>!i.dataset.startsWith('WIRED')).length} cases</td></tr>
+<tr><td>Legislation</td><td><a href="https://www.citizen.org/article/tracker-legislation-on-deepfakes-in-elections/" target="_blank" rel="noopener noreferrer">Public Citizen, Tracker: Legislation on Deepfakes in Elections</a></td><td>Main bill list</td></tr>
+<tr><td>Legislation</td><td><a href="https://www.ncsl.org/elections-and-campaigns/artificial-intelligence-ai-in-elections-and-campaigns" target="_blank" rel="noopener noreferrer">NCSL, Artificial Intelligence in Elections and Campaigns</a></td><td>Statute table (type, penalties)</td></tr>
+<tr><td>Legislation</td><td><a href="https://legiscan.com/" target="_blank" rel="noopener noreferrer">LegiScan</a></td><td>Official titles and summaries; ${LEG.filter(l=>l.source==='LegiScan').length} added bills the other two sources missed, chosen by hand from keyword searches</td></tr></tbody></table></div>
+<p>The legislation file holds ${LEG.length+EXCL.length} records. ${EXCL.length} were excluded, leaving ${LEG.length} in the counts.</p>
+<h2>How records were built</h2><ol>
+<li><b>Merging.</b> A bill listed by both Public Citizen and NCSL is merged into one record, matched on state and bill number. Public Citizen's status text takes priority.</li>
+<li><b>Outcomes.</b> Derived from status text: Enacted, Vetoed, Failed, Passed (including bills folded into a passed bill), or Pending. A bill added from LegiScan counts as Enacted or Vetoed if LegiScan says so, and otherwise as Failed, because every session in scope had ended by the end of 2024.</li>
+<li><b>Excluded records.</b> ${EXCL.length} bills listed by Public Citizen were removed from every count because their official LegiScan title has nothing to do with election deepfakes. Most are bills introduced in late 2024 for the 2025 session, so the source may have linked the wrong bill. Their rows stay in <code>data/data.js</code> with a <code>review</code> note. Check them against the source before adding any back.</li>
+<li><b>Framework labels for bills.</b> Each bill gets an option label from keywords in its official title and summary: B Disclosure, C Prohibition, B + C, D Study or other, or E Unlabeled. Bills whose title and summary mention neither, or that LegiScan could not match, are labeled E. Statutes use NCSL's type.</li>
+<li><b>Framework labels for incidents.</b> Each incident is labeled Deceptive, Disclosed or Unclear from its deceptive-intent code.</li></ol>
+<h2>Coding deceptive intent</h2>
+<p>The rules and examples for the Yes, No and Unclear codes, the order of signals checked, and the tie-break rules are in the <a href="#about">About page codebook</a>.</p>
+<h2>Who coded what</h2><ul>
+<li>WIRED's records use WIRED's own "Deceptive intent?" label, applied as published. WIRED's criteria are not published alongside the data, and some labels may not match our rules. For example, WIRED marks the deepfake porn of Rep. Ocasio-Cortez as "No." It was not changed, but it is worth checking.</li>
+<li>The other records were coded by this project by one reviewer working from the cited sources. They are not double-coded and have no inter-coder reliability check. Treat the labels as a starting point and check the source links before relying on any of them.</li></ul>
+<h2>Limits and misuse</h2><ul>
+<li><b>Counts are collected records, not a complete count</b> of election deepfakes or laws. Inclusion does not establish that media is fake.</li>
+<li><b>Incidents are thin before 2024.</b> Only a handful of U.S. cases from 2020 to 2023 were found, and 2024 is dominated by the WIRED project. The rise over time reflects collection effort as well as real growth.</li>
+<li><b>Do not read the charts as effect.</b> The data does not show how widely content spread or whether it changed any election.</li>
+<li><b>Do not read a law label as strength.</b> Disclosure or Prohibition describes a law's design, not how well it works, how it is enforced, or whether it would survive a First Amendment challenge.</li>
+<li><b>Do not rank states by raw bill counts.</b> Bills can be duplicated across sessions or folded into other bills, and a state with one strong law can have fewer records than a state with many failed ones.</li>
+<li><b>Outcomes are a snapshot.</b> A bill still pending at the end of 2024 may have been decided later, and laws since struck down or repealed are not tracked here.</li>
+<li><b>Labels are judgments.</b> Bill labels come from keywords in titles and summaries, and incident intent labels are one reviewer's reading of the reporting. Check the cited sources before using any label.</li></ul>`;
+
 /* ---------- router ---------- */
 function csv(rows,head){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';return [head.map(q).join(','),...rows.map(r=>r.map(q).join(','))].join('\n')}
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const TITLES={overview:'U.S. Election Deepfakes Tracker',incidents:'Incidents',legislation:'Legislation',visualizations:'Visualizations',analysis:'Policy analysis',about:'About',state:'State'};
+const TITLES={overview:'U.S. Election Deepfakes Tracker',incidents:'Incidents',legislation:'Legislation',visualizations:'Visualizations',analysis:'Policy Analysis',methodology:'Methodology',about:'About',state:'State'};
 function render(){
   clearInterval(carTimer);
   const h=location.hash.slice(1)||'overview';const [pathPart,qs]=h.split('?');
