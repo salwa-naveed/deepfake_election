@@ -255,6 +255,51 @@ function chartPage(k){
 }
 
 /* ---------- policy analysis (eight steps) + agent section ---------- */
+/* ---------- fiscal-note evidence (read from official documents) ---------- */
+const FISCAL=[
+ {law:'Washington SB 5152 (2023)',type:'B',kind:'Disclosure, civil enforcement',amt:0,label:'$0, no staff',url:'https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=65851'},
+ {law:'Colorado HB24-1147 (2024)',type:'B',kind:'Disclosure, civil enforcement',amt:0,label:'$0, "no appropriation is required"',url:'https://leg.colorado.gov/sites/default/files/documents/2024A/bills/fn/2024a_hb1147_f1.pdf'},
+ {law:'Utah SB 131 (2024), original note',type:'Crim',kind:'Criminal penalties',amt:48100,label:'$48,100 a year, plus $13,100 one-time',url:'https://le.utah.gov/lfa/fnotes/2024/SB0131.fn.pdf'},
+ {law:'New Mexico HB 182 (2024)',type:'Crim',kind:'Criminal penalties',amt:61500,label:'up to $61,500 in FY26, state and counties',url:'https://nmlegis.gov/sessions/24%20Regular/firs/HB0182.PDF'},
+ {law:'Wisconsin AB 664 (2023)',type:'Agency',kind:'AI disclosure, agency enforcement',amt:233000,label:'$233,000 a year, 2 staff, plus $30,000 one-time',url:'https://docs.legis.wisconsin.gov/2023/related/fe/ab664/ab664_ethc.pdf'},
+ {law:'California AB 2355 (2024)',type:'Agency',kind:'AI disclosure, agency enforcement',amt:630000,label:'$630,000 a year ($651,000 in year one)',url:'https://leginfo.legislature.ca.gov/faces/billAnalysisClient.xhtml?bill_id=202320240AB2355'},
+ {law:'California AB 2655 (2024), platform duties',type:'Agency',kind:'Duties on online platforms',amt:1000000,label:'about $1 million a year ($1.4 million at peak)',url:'https://leginfo.legislature.ca.gov/faces/billAnalysisClient.xhtml?bill_id=202320240AB2655'}
+];
+const UNIT={perStaff:116500,setupPerStaff:15000};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const SCEN=[['Small office','2 staff',2,'Monitors during the election season and posts corrections'],['Mid-size office','4 staff',4,'Monitors year-round, corrects within hours, refers cases'],['Large office','8 staff',8,'Adds weekend and election-week coverage and voter education']];
+function projectionHtml(){
+  const mx=SCEN[SCEN.length-1][2]*UNIT.perStaff;
+  const bars=SCEN.map(s=>`<div class="fb"><div class="fl"><b>${s[0]}</b><small>${s[1]}. ${s[3]}.</small></div><div class="ft"><span class="ff Agency" style="width:${s[2]*UNIT.perStaff/mx*100}%"></span></div><div class="fn">${money(s[2]*UNIT.perStaff)} a year<br><small>plus ${money(s[2]*UNIT.setupPerStaff)} one-time</small></div></div>`).join('');
+  return `<h3>Projected cost of each option</h3>
+<p>These are my projections from the fiscal notes above, not official estimates. Annual state cost:</p>
+<div class="scroll"><table><thead><tr><th>Option</th><th>Projected annual state cost</th><th>Basis</th></tr></thead><tbody>
+<tr><td><b>A. Let Present Trends Continue</b></td><td>$0 directly</td><td>No new spending.</td></tr>
+<tr><td><b>B. Disclosure Mandate</b></td><td>$0 if courts and private suits enforce it; ${money(233000)} to ${money(630000)} if an agency enforces it</td><td>Washington and Colorado notes; Wisconsin and California agency estimates.</td></tr>
+<tr><td><b>C. Narrow Prohibition</b></td><td>About ${money(48100)} to ${money(61500)} for criminal penalties, plus lawsuit costs that could not be priced</td><td>Utah and New Mexico notes. No source prices the litigation.</td></tr>
+<tr><td><b>D. Election-Office Response</b></td><td>${money(2*UNIT.perStaff)} to ${money(8*UNIT.perStaff)}, plus ${money(2*UNIT.setupPerStaff)} to ${money(8*UNIT.setupPerStaff)} one-time</td><td>Staffing model below (2 to 8 staff).</td></tr>
+<tr><td><b>Recommended: B with D</b></td><td>About ${money(2*UNIT.perStaff)} to ${money(8*UNIT.perStaff)} a year, because B adds almost nothing if private suits enforce it</td><td>Option D drives the cost. If an agency must also enforce B, add up to ${money(630000)}.</td></tr>
+</tbody></table></div>
+<h3>Projected cost of the election-office response</h3>
+<p>No fiscal note prices a monitoring program, so this is a staffing model. The unit cost comes from the Wisconsin Ethics Commission's estimate for AB 664 (November 2023): <b>${money(233000)} a year for 2 staff</b> in salaries and benefits, which is ${money(UNIT.perStaff)} per person, and about <b>${money(30000)} one-time</b> for space and equipment, which is about ${money(UNIT.setupPerStaff)} per person. The number of staff in each scenario is my assumption.</p>
+<div class="fisc">${bars}</div>
+<div class="calc"><label for="fte">Try your own: staff in the office</label><input id="fte" type="number" min="1" max="30" value="4" inputmode="numeric"><p id="fteOut" class="calcout">${money(4*UNIT.perStaff)} a year, plus ${money(4*UNIT.setupPerStaff)} one-time</p></div>
+<p class="small">What the model leaves out: monitoring or AI-detection software, voter education, legal support and training, for which no official figure was found (a California analysis lists AI-detection software cost as "unknown"). Pay levels differ by state, and Wisconsin's figures are in 2023 dollars. California's agency estimates of ${money(630000)} and about ${money(1000000)} a year fall inside or near this range, which is a rough check but not a validation.</p>`;
+}
+function fiscalHtml(){
+  const max=Math.max(...FISCAL.map(f=>f.amt));
+  const bars=FISCAL.map(f=>`<div class="fb"><div class="fl"><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.law)}</a><small>${esc(f.kind)}</small></div><div class="ft"><span class="ff ${f.type}" style="width:${f.amt/max*100}%"></span></div><div class="fn">${esc(f.label)}</div></div>`).join('');
+  return `<h3>What official fiscal notes say about cost</h3>
+<p>Fiscal notes are the cost estimates legislatures attach to a bill. The seven below were read in the original documents. They show that <b>cost depends on who enforces the law</b>: laws enforced by courts and private lawsuits cost the state close to nothing, while laws that give an agency the job of enforcing cost from tens of thousands to about a million dollars a year.</p>
+<div class="fisc">${bars}</div>
+<ul class="legend2"><li><i class="ff B"></i>Disclosure, civil enforcement</li><li><i class="ff Crim"></i>Criminal penalties (mostly jail costs)</li><li><i class="ff Agency"></i>An agency or the Attorney General must enforce</li></ul>
+<p class="small">Texas SB 751 (2019) and Idaho H 664 (2024) also report no fiscal impact; Idaho's note was written by the bill's proponent. Oregon SB 1571, Michigan HB 5141 and HB 5144, Alabama HB 172 and New Hampshire HB 1432 call the cost "indeterminate" or "undetermined" and give no figure, and Florida HB 919's analysis says "likely insignificant." Some notes cover an earlier version of the bill, and amounts are for the state, not local governments. The California analyses were read through copies of the official documents.</p>
+<h3>What could not be priced</h3>
+<ul>
+<li><b>Option C, lawsuits.</b> No source gives a dollar cost to a state of defending a prohibition. California's AB 2839 was blocked by a federal court in October 2024, and California's own analyses call the court cost "unknown," at about $1,000 per courtroom hour. A court later held the law unconstitutional (2025, after the period of this tracker).</li>
+<li><b>Option D, election-office response.</b> No official figure was found for a monitoring and rapid-response program. Washington funded an "election information response center" in its 2022 budget, but no amount was found. The projection below is a staffing model, and the committee still needs its own fiscal estimate.</li></ul>
+${projectionHtml()}`;
+}
 views.analysis=()=>{
   const nEn=enactedStates.length, nNo=STATES.length-nEn;
   const early=INC.filter(e=>e.year<2024), y24=INC.filter(e=>e.year>=2024);
@@ -303,7 +348,7 @@ views.analysis=()=>{
 <p><b>What it does.</b> Funds the state's election office to monitor for election deepfakes, publish quick corrections, refer serious cases to law enforcement or the courts, and run voter education. State-funded campaign communications would have to label or provide provenance for synthetic media. It places no new restriction on private speech.</p>
 <p><b>Pros.</b> It can answer a late fake within hours, when a court cannot. It carries little legal risk and helps even when the creator cannot be found.</p>
 <p><b>Cons.</b> It needs ongoing money and trained staff, and its corrections only work if voters trust the office. It cannot stop a fake from being made or posted.</p>
-<p><b>How it would be funded.</b> The most direct route is a recurring line item in the general fund for the chief election office, since monitoring and rapid response are year-round work and not a one-time cost. A one-time appropriation can cover setup, such as monitoring tools, staff training and a voter-education campaign. Federal election-security grants may offset some of this, but they are not guaranteed. This analysis has no cost figure: the data gather incidents and laws, not budgets. The committee should ask its fiscal office for a cost estimate before voting, sized to the state's number of elections and election staff.</p></article></div>
+<p><b>How it would be funded.</b> The most direct route is a recurring line item in the general fund for the chief election office, since monitoring and rapid response are year-round work and not a one-time cost. A one-time appropriation can cover setup, such as monitoring tools, staff training and a voter-education campaign. Federal election-security grants may offset some of this, but they are not guaranteed. The tracker's own data have no budgets, and no official figure for a program like this was found in the fiscal notes reviewed in step 5. The committee should ask its fiscal office for an estimate before voting, sized to the state's number of elections and election staff.</p></article></div>
 <p class="small">B and D can be combined. C is shown on its own because it is the most legally exposed.</p></section>
 
 <section id="s4"><h2>4. Select the criteria</h2>
@@ -323,6 +368,8 @@ ${row('B. Disclosure Mandate','Medium','Medium','Medium','Medium','Medium')}
 ${row('C. Narrow Prohibition','Medium','Low','Low','Low','Low')}
 ${row('D. Election-Office Response','Medium','High','Medium','Medium','High')}
 </tbody></table></div>
+<p class="small">The low-cost column is checked against the fiscal notes below. It remains a judgment, not a measured cost.</p>
+${fiscalHtml()}
 </section>
 
 <section id="s6"><h2>6. Confront the trade-offs</h2>
@@ -334,8 +381,31 @@ ${row('D. Election-Office Response','Medium','High','Medium','Medium','High')}
 
 <section id="s7"><h2>7. Decide, and say what the analysis cannot answer</h2>
 <p><b>Recommendation:</b> adopt B with D. Pass a narrowly drafted disclosure requirement (candidate depicted, window before the election, explicit satire and parody exemption, civil remedies including injunction) and fund election-office monitoring and rapid response. Do not adopt a standalone prohibition. Include a reporting requirement and a sunset or review date so the state learns whether the law is used.</p>
+<h3>What the recommendation would look like</h3>
+<p>A campaign or other poster who shares synthetic media of a candidate inside the window must put a clear AI note on the post itself. Satire and parody are exempt, and the election office answers the same day.</p>
+<div class="reco">
+ <div class="post">
+  <div class="ph"><i class="av"></i><span><b>@example_account</b><small>Posted 6 days before the election</small></span></div>
+  <div class="vid"><span>Synthetic video of "Candidate A"</span><i class="n">1</i></div>
+  <div class="ainote"><i class="n">2</i><b>AI note:</b> This video was created or altered with AI and is not a real recording.</div>
+  <div class="pf">Reshare &nbsp;·&nbsp; Reply &nbsp;·&nbsp; Report</div>
+ </div>
+ <ol class="rules">
+  <li><b>It depicts a real candidate.</b> The rule covers synthetic audio, video and images of a candidate, and nothing else.</li>
+  <li><b>The post carries the AI note.</b> A clear label is required on the post, not buried in a link, and it must stay when the post is shared.</li>
+  <li><b>Satire and parody are exempt.</b> A clearly labeled joke is not taken down; it only needs the same label.</li>
+  <li><b>The candidate can go to court.</b> A candidate can ask a court for an injunction or damages if the note is missing.</li>
+  <li><b>The election office responds.</b> It monitors, posts a correction the same day, and refers serious cases.</li>
+ </ol>
+</div>
+<div class="tl" role="img" aria-label="Timeline: a fixed window before election day, with the label rule, the court route and the office response in force, then election day, then a report and review date">
+ <div class="tlbar"><span class="win">Fixed window before the election (length set in the law)</span><span class="eday">Election day</span><span class="aft">Report and review date</span></div>
+ <div class="tlrow"><span>AI note required on synthetic media of candidates. Candidate can seek an injunction. Office posts same-day corrections.</span><span></span><span>State learns whether the law was used.</span></div>
+</div>
+
 <p><b>What this analysis cannot answer:</b></p>
 <ul>
+<li>What option D would cost. No official figure for a monitoring program was found, and no source prices the lawsuits that a prohibition can bring.</li>
 <li>How many incidents were missed. Pre-2024 coverage is thin and the totals are not a census.</li>
 <li>What happened after Dec. 31, 2024. Later laws, rulings and elections are out of scope.</li>
 </ul></section>
@@ -349,7 +419,7 @@ ${row('D. Election-Office Response','Medium','High','Medium','Medium','High')}
 <section id="agent"><h2>The agent: what it did, and where it fell short</h2>
 <p><b>Steps given to the agent (Claude).</b> Step 2 (cleaning and merging the legislation sources, checking them against LegiScan, and computing the counts), and building this site. The framing of the problem, the choice of audience and the final recommendation were reviewed and decided by the author.</p>
 <p><b>One concrete example.</b> The agent looked up every tracked bill in LegiScan to fill in official titles. ${EXCL.length} of the Public Citizen records came back with titles that had nothing to do with election deepfakes, such as ${EXCL.slice(0,2).map(l=>esc(l.state+' '+l.bill)).join(' and ')}. Its limit is that it could see that the titles did not match but could not tell whether Public Citizen listed the wrong bill or the agent's lookup found the wrong one, since several were introduced late in 2024 for the 2025 session.</p>
-<p><b>What was checked, and what happened next.</b> The mismatches were flagged and taken out of every count. They stay in the data file with a note so that they can be checked by hand against the source. The agent also added ${LEG.filter(l=>l.source==='LegiScan').length} election-deepfake bills the two trackers had missed, including an enacted Michigan disclosure bill (HB 5141), chosen from keyword searches and read one by one. A second check: ${enactedStates.length} states have an enacted law while the NCSL statute table lists ${new Set(LEG.filter(l=>l.type==='Statute').map(l=>l.state)).size}. The difference is Massachusetts, where only Public Citizen lists the enacted bill (H 5100, Nov. 2024).</p>
+<p><b>What was checked, and what happened next.</b> The mismatches were flagged and taken out of every count. They stay in the data file with a note so that they can be checked by hand against the source. The agent also added ${LEG.filter(l=>l.source==='LegiScan').length} election-deepfake bills the two trackers had missed, including an enacted Michigan disclosure bill (HB 5141), chosen from keyword searches and read one by one. A second check: ${enactedStates.length} states have an enacted law while the NCSL statute table lists ${new Set(LEG.filter(l=>l.type==='Statute').map(l=>l.state)).size}. The difference is Massachusetts, where only Public Citizen lists the enacted bill (H 5100, Nov. 2024). Later, several research agents searched for the official fiscal notes on the enacted laws. They reported only amounts they had read in the original documents. Some documents could not be found or opened (New York, Massachusetts and Hawaii), so those laws are left out, and the cost ratings in step 5 remain judgments checked against these notes.</p>
 </section>`;
 };
 
@@ -462,6 +532,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='iq'){IS.q=t.value;IS.page=1;incList()}
   if(t.id==='lq'){LS.q=t.value;LS.page=1;legList()}
+  if(t.id==='fte'){const n=Math.max(0,Math.min(30,Math.floor(+t.value)||0));const o=$('#fteOut');if(o)o.textContent=n?`${money(n*UNIT.perStaff)} a year, plus ${money(n*UNIT.setupPerStaff)} one-time`:'Enter a number of staff.'}
 });
 document.addEventListener('change',e=>{
   const t=e.target,m={iy:'year',ik:'category',id:'deceptive',is:'sort'};
