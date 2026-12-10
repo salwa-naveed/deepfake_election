@@ -12,9 +12,9 @@ const FEAT=[...INC].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.da
 /* Legislation in the 2020–2024 tables excludes pre-2020 laws; the map and state pages keep them. */
 const LEG_SCOPE=LEG.filter(l=>!l.pre2020);
 const BILLS=LEG_SCOPE.filter(l=>l.type==='Bill');
-const OPT={'Disclosure':'B','Prohibition':'C','Disclosure and prohibition':'B + C','Study or other':'D','Not classified':'Unlabeled'};
+const OPT={'Disclosure':'B','Prohibition':'C','Disclosure and prohibition':'B + C','Study or other':'D','Not classified':'E'};
 const DESIGNS=['Disclosure','Prohibition','Disclosure and prohibition','Study or other','Not classified'];
-const optLabel=d=>OPT[d]||'Unlabeled';
+const optLabel=d=>OPT[d]||'E';
 
 const ABBR={Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE','District of Columbia':'DC',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY'};
 const STATES=Object.keys(ABBR).sort();
@@ -76,7 +76,7 @@ const CHARTS={
   category:{title:'Incident category',desc:'The purpose assigned to each incident.',data:()=>count(INC,e=>e.category),unit:'incidents',about:'Categories follow the WIRED AI Elections Project labels (for example Campaigning, Sow discord/confusion, Voting misinformation).'},
   intent:{title:'Deceptive intent',desc:'Whether the use was meant to deceive.',data:()=>count(INC,e=>e.deceptive),unit:'incidents',about:'"Yes" means deceptive intent was recorded. "Unclear" is used where the creator\'s intent was not established.'},
   outcome:{title:'Bill outcomes as of 2024',desc:'What happened to U.S. state deepfake election bills.',data:()=>count(BILLS,e=>e.outcome),unit:'bills',about:'One record per bill, merged across Public Citizen, NCSL and LegiScan. Outcome is the last status recorded on or before Dec. 31, 2024; a bill still pending then may have been decided later.'},
-  design:{title:'Bills by framework option',desc:'Which policy option each bill resembles.',data:()=>count(BILLS,e=>OPT[e.design]+' ('+e.design+')'),unit:'bills',about:'Option labels come from keywords in the official title and summary. B is Disclosure Mandate, C is Narrow Prohibition, D is Study or other. Unlabeled bills have titles and summaries that mention neither, or LegiScan had no match.'},
+  design:{title:'Bills by framework option',desc:'Which policy option each bill resembles.',data:()=>count(BILLS,e=>OPT[e.design]+' ('+e.design+')'),unit:'bills',about:'Option labels come from keywords in the official title and summary. B is Disclosure Mandate, C is Narrow Prohibition, D is Study or other. E is Unlabeled: bills with titles and summaries that mention neither, or LegiScan had no match.'},
   year:{title:'Bills by year',desc:'Bills by the year of their latest recorded action.',data:()=>yearData(BILLS,e=>String(e.year)),unit:'bills',vertical:true,about:'Year is the latest action date on or before 2024. Bills introduced only in 2025 or later are excluded.'},
   enactedState:{title:'Enacted bills by state',desc:'States with enacted deepfake election bills, 2020–2024.',data:()=>count(BILLS.filter(e=>e.outcome==='Enacted'),e=>e.state),unit:'bills',about:'Counts enacted bills in 2020–2024. Laws from before 2020 (California and Texas, 2019) are shown on the map but not here.'},
   lawType:{title:'Disclosure vs. prohibition',desc:'Type of state election deepfake statute in force by 2024.',data:()=>count(LEG.filter(e=>e.type==='Statute'),e=>e.lawType),unit:'statutes',about:'From the NCSL statute table. Statutes first enacted in 2025 or later are excluded.'}
@@ -122,7 +122,7 @@ ${r(tag('A')+' Let Present Trends Continue','States with no enacted law in 2024'
 ${r(tag('B')+' Disclosure Mandate','Statutes and bills tagged Disclosure',`${n(inB)} bills (${en(inB)} enacted), ${LEG.filter(l=>l.type==='Statute'&&/Disclosure/.test(l.design)).length} statutes`,'No enforcement data')}
 ${r(tag('C')+' Narrow Prohibition','Statutes and bills tagged Prohibition',`${n(inC)} bills (${en(inC)} enacted), ${LEG.filter(l=>l.type==='Statute'&&/Prohibition/.test(l.design)).length} statutes`,'No court-ruling data')}
 ${r(tag('D')+' Election-Office Response','Bills for task forces, studies or office duties',`${nD} bills`,'No budget or staffing data')}
-${r('Unlabeled','Bills whose title and summary do not say which design',`${unl} of ${BILLS.length} bills`,'Open each record to read it')}
+${r(tag('E')+' Unlabeled','Bills whose title and summary do not say which design',`${unl} of ${BILLS.length} bills`,'Open each record to read it')}
 ${r(tag('Criteria')+' Effectiveness, legal durability, enforceability, cost, speech','Only effectiveness is partly informed, by the incident labels','Disclosed incidents fall outside a ban; deceptive ones are the target','Nothing in the tracker measures the other four criteria')}
 </tbody></table></div>
 <p class="small">Option tags for bills come from keywords in each bill's official title and summary, so they are a guide, not a legal reading. Statutes use NCSL's own Disclosure or Prohibition type.</p>`;
@@ -366,7 +366,7 @@ views.about=()=>`<h1>About the collection</h1>
 <li><b>As-of rule:</b> The sources are updated into 2026. Outcomes here use only actions dated 2024 or earlier, so a law enacted in 2025 is not shown as enacted. Bills with no action by 2024 are excluded.</li>
 <li><b>Excluded records:</b> ${EXCL.length} bills listed by Public Citizen were removed from every count because their official title in LegiScan has nothing to do with election deepfakes (for example ${EXCL.slice(0,3).map(l=>esc(l.state+' '+l.bill)).join(', ')}). Most are bills introduced in late 2024 for the 2025 session, so the source may have linked the wrong bill. Their rows are listed in <code>data/data.js</code> with a <code>review</code> note. Check them against the source before adding any back.</li>
 <li><b>Merging:</b> A bill listed by both Public Citizen and NCSL is merged into one record (matched on state and bill number). Public Citizen's status text takes priority.</li>
-<li><b>Framework labels:</b> Each incident is labeled Deceptive, Disclosed or Unclear from its deceptive-intent code. Each bill gets an option label (B Disclosure, C Prohibition, B + C, D Study or other) from keywords in its official title and summary; statutes use NCSL's type. Bills whose title and summary mention neither (or that LegiScan could not match) are Unlabeled.</li>
+<li><b>Framework labels:</b> Each incident is labeled Deceptive, Disclosed or Unclear from its deceptive-intent code. Each bill gets an option label (B Disclosure, C Prohibition, B + C, D Study or other, E Unlabeled) from keywords in its official title and summary; statutes use NCSL's type. Bills whose title and summary mention neither (or that LegiScan could not match) are labeled E (Unlabeled).</li>
 <li><b>LegiScan outcomes:</b> A bill added from LegiScan counts as Enacted or Vetoed if LegiScan says so, and otherwise as Failed, because every session in scope had ended by the end of 2024.</li>
 <li><b>Outcomes:</b> Derived from status text: Enacted, Vetoed, Failed, Passed (including bills folded into a passed bill), or Pending.</li>
 <li><b>Incidents are thin before 2024:</b> only a handful of U.S. cases from 2020–2023 were found. Treat them as notable examples, not a count.</li>
@@ -396,7 +396,7 @@ views.about=()=>`<h1>About the collection</h1>
 <tr><td>method</td><td>Incident</td><td>How the media was made (AI voice clone, edited video, stage actors, and so on).</td></tr>
 <tr><td>cost</td><td>Incident</td><td>Estimated cost to produce the cheapfake equivalent (WIRED).</td></tr>
 <tr><td>outcome</td><td>Legislation</td><td>Derived outcome as of Dec. 31, 2024.</td></tr>
-<tr><td>design</td><td>Legislation</td><td>Framework option: Disclosure (B), Prohibition (C), both, Study or other (D), or Not classified.</td></tr>
+<tr><td>design</td><td>Legislation</td><td>Framework option: Disclosure (B), Prohibition (C), both, Study or other (D), or Not classified (E).</td></tr>
 <tr><td>framework</td><td>Incident</td><td>Deceptive, Disclosed or Unclear, from the deceptive-intent code.</td></tr>
 <tr><td>lawType</td><td>Statute</td><td>Disclosure or Prohibition (NCSL).</td></tr>
 <tr><td>penalties</td><td>Statute</td><td>Civil, criminal, or both (NCSL).</td></tr></tbody></table></div>`;
@@ -419,7 +419,7 @@ views.methodology=()=>`<h1>Methodology</h1>
 <li><b>Merging.</b> A bill listed by both Public Citizen and NCSL is merged into one record, matched on state and bill number. Public Citizen's status text takes priority.</li>
 <li><b>Outcomes.</b> Derived from status text: Enacted, Vetoed, Failed, Passed (including bills folded into a passed bill), or Pending. A bill added from LegiScan counts as Enacted or Vetoed if LegiScan says so, and otherwise as Failed, because every session in scope had ended by the end of 2024.</li>
 <li><b>Excluded records.</b> ${EXCL.length} bills listed by Public Citizen were removed from every count because their official LegiScan title has nothing to do with election deepfakes. Most are bills introduced in late 2024 for the 2025 session, so the source may have linked the wrong bill. Their rows stay in <code>data/data.js</code> with a <code>review</code> note. Check them against the source before adding any back.</li>
-<li><b>Framework labels for bills.</b> Each bill gets an option label from keywords in its official title and summary: B Disclosure, C Prohibition, B + C, or D Study or other. Bills whose title and summary mention neither, or that LegiScan could not match, are Unlabeled. Statutes use NCSL's type.</li>
+<li><b>Framework labels for bills.</b> Each bill gets an option label from keywords in its official title and summary: B Disclosure, C Prohibition, B + C, D Study or other, or E Unlabeled. Bills whose title and summary mention neither, or that LegiScan could not match, are labeled E. Statutes use NCSL's type.</li>
 <li><b>Framework labels for incidents.</b> Each incident is labeled Deceptive, Disclosed or Unclear from its deceptive-intent code.</li></ol>
 <h2>Coding deceptive intent</h2>
 <p>The rules and examples for the Yes, No and Unclear codes, the order of signals checked, and the tie-break rules are in the <a href="#about">About page codebook</a>.</p>
