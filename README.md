@@ -49,6 +49,7 @@ These are weighted equally here because the committee has not told us otherwise.
 These are structured judgments from the evidence in step 2 and general knowledge of the law, not forecasts. No source measures the effect of any option, so ratings are ordinal and uncertain.
 
 ALTERNATIVE	EFFECTIVENESS	LEGAL DURABILITY	ENFORCEABILITY	LOW COST	PROTECTS SPEECH
+
 A. Let Present Trends Continue	Low	High	Medium	High	High
 B. Disclosure Mandate	Medium	Medium	Medium	Medium	Medium
 C. Narrow Prohibition	Medium	Low	Low	Low	Low
@@ -78,10 +79,10 @@ So the recommendation is deliberately modest. Require a clear label on synthetic
 The map shows where each state stands, and each state page lists its bills with links to the official record.
 The agent: what it did, and where it fell short
 
-Steps given to the agent (Claude). Step 2 (cleaning and merging the legislation sources, checking them against LegiScan, and computing the counts), building this site, and drafting steps 3 to 8 from the figures. The framing of the problem, the choice of audience and the final recommendation were reviewed and decided by the author.
+Steps given to the agent (Claude). Step 2 (cleaning and merging the legislation sources, checking them against LegiScan, and computing the counts). The framing of the problem, the choice of audience and the final recommendation were reviewed and decided by the author.
 
 One concrete example. The agent looked up every tracked bill in LegiScan to fill in official titles. 27 of the Public Citizen records came back with titles that had nothing to do with election deepfakes, such as Alaska HB 306 and Arkansas HB 1041. Its limit is that it could see that the titles did not match but could not tell whether Public Citizen listed the wrong bill or the agent's lookup found the wrong one, since several were introduced late in 2024 for the 2025 session.
 
 What was checked, and what happened next. The mismatches were flagged and taken out of every count. They stay in the data file with a note so that they can be checked by hand against the source. The agent also added 27 election-deepfake bills the two trackers had missed, including an enacted Michigan disclosure bill (HB 5141), chosen from keyword searches and read one by one. A second check: 21 states have an enacted law while the NCSL statute table lists 20. The difference is Massachusetts, where only Public Citizen lists the enacted bill (H 5100, Nov. 2024).
 
-Website: https://salwa-naveed.github.io/deepfake_election/#overview
+Website: https://salwa-naveed.github.io/deepfake_election/
